@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Daniel"
+            }
+        ],
+        "Category": "",
+        "Description": "Lunarpunk Dark Plasma Style from the Helios & Selene family.",
+        "Description[pt_BR]": "Estilo do Plasma Lunarpunk Escuro da família Helios & Selene.",
+        "EnabledByDefault": true,
+        "Id": "Lunarpunk",
+        "License": "GPL-3.0-or-later",
+        "Name": "Selene (Lunarpunk)",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API": "5.0"
+}

@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Daniel (Lunarpunk Custom)"
+            }
+        ],
+        "Id": "Lunarpunk",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Lunarpunk"
+    }
+}

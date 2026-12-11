@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Daniel (Helios & Selene)"
+            }
+        ],
+        "Id": "Helios",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Helios (Solarpunk)"
+    }
+}

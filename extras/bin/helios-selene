@@ -1,0 +1,272 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_DIR="$HOME/.config/helios-selene"
+STATE_FILE="$CONFIG_DIR/mode"
+CYCLE_CONF="$CONFIG_DIR/cycle.conf"
+mkdir -p "$CONFIG_DIR"
+
+# Detect user language (GNU gettext when available + built-in fallback for major KDE locales, English default)
+USER_LOCALE="${LC_ALL:-${LC_MESSAGES:-${LANG:-en_US}}}"
+USER_LANG="${USER_LOCALE%%[_.-]*}"
+export TEXTDOMAIN="helios-selene"
+export TEXTDOMAINDIR="${HOME}/.local/share/locale"
+
+tr_msg() {
+  local key="$1"
+  if command -v gettext >/dev/null 2>&1 && [ -f "$TEXTDOMAINDIR/$USER_LANG/LC_MESSAGES/helios-selene.mo" ]; then
+    gettext "$key"
+    return
+  fi
+  case "$USER_LANG:$key" in
+    pt:HELIOS_ON) echo "Modo Helios (Solarpunk) ativado" ;;
+    es:HELIOS_ON) echo "Modo Helios (Solarpunk) activado" ;;
+    fr:HELIOS_ON) echo "Mode Helios (Solarpunk) activé" ;;
+    de:HELIOS_ON) echo "Helios-Modus (Solarpunk) aktiviert" ;;
+    it:HELIOS_ON) echo "Modalità Helios (Solarpunk) attivata" ;;
+    ja:HELIOS_ON) echo "Helios (Solarpunk) モードを有効にしました" ;;
+    zh:HELIOS_ON) echo "已启用 Helios (Solarpunk) 主题" ;;
+    ru:HELIOS_ON) echo "Режим Helios (Solarpunk) включён" ;;
+    *:HELIOS_ON)  echo "Helios (Solarpunk) mode activated" ;;
+
+    pt:SELENE_ON) echo "Modo Selene (Lunarpunk) ativado" ;;
+    es:SELENE_ON) echo "Modo Selene (Lunarpunk) activado" ;;
+    fr:SELENE_ON) echo "Mode Selene (Lunarpunk) activé" ;;
+    de:SELENE_ON) echo "Selene-Modus (Lunarpunk) aktiviert" ;;
+    it:SELENE_ON) echo "Modalità Selene (Lunarpunk) attivata" ;;
+    ja:SELENE_ON) echo "Selene (Lunarpunk) モードを有効にしました" ;;
+    zh:SELENE_ON) echo "已启用 Selene (Lunarpunk) 主题" ;;
+    ru:SELENE_ON) echo "Режим Selene (Lunarpunk) включён" ;;
+    *:SELENE_ON)  echo "Selene (Lunarpunk) mode activated" ;;
+
+    pt:ACTIVE_THEME) echo "Tema ativo" ;;
+    es:ACTIVE_THEME) echo "Tema activo" ;;
+    fr:ACTIVE_THEME) echo "Thème actif" ;;
+    de:ACTIVE_THEME) echo "Aktives Design" ;;
+    it:ACTIVE_THEME) echo "Tema attivo" ;;
+    *:ACTIVE_THEME)  echo "Active theme" ;;
+
+    pt:CYCLE_ON)  echo "Ciclo Solar/Lunar: ATIVO" ;;
+    es:CYCLE_ON)  echo "Ciclo Solar/Lunar: ACTIVO" ;;
+    fr:CYCLE_ON)  echo "Cycle Solaire/Lunaire : ACTIF" ;;
+    de:CYCLE_ON)  echo "Solar-/Lunar-Zyklus: AKTIV" ;;
+    it:CYCLE_ON)  echo "Ciclo Solare/Lunare: ATTIVO" ;;
+    *:CYCLE_ON)   echo "Solar/Lunar cycle: ACTIVE" ;;
+
+    pt:CYCLE_OFF) echo "Ciclo Solar/Lunar: desativado (use 'helios-selene cycle on 06:30 18:00' para ativar)" ;;
+    es:CYCLE_OFF) echo "Ciclo Solar/Lunar: desactivado (usa 'helios-selene cycle on 06:30 18:00' para activar)" ;;
+    fr:CYCLE_OFF) echo "Cycle Solaire/Lunaire : désactivé (utilisez 'helios-selene cycle on 06:30 18:00')" ;;
+    de:CYCLE_OFF) echo "Solar-/Lunar-Zyklus: deaktiviert ('helios-selene cycle on 06:30 18:00' zum Aktivieren)" ;;
+    it:CYCLE_OFF) echo "Ciclo Solare/Lunare: disattivato (usa 'helios-selene cycle on 06:30 18:00')" ;;
+    *:CYCLE_OFF)  echo "Solar/Lunar cycle: disabled (run 'helios-selene cycle on 06:30 18:00' to enable)" ;;
+
+    *) echo "$key" ;;
+  esac
+}
+
+current_mode() {
+  if [ -f "$STATE_FILE" ]; then
+    cat "$STATE_FILE"
+  else
+    local cs
+    cs=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || echo "LunarpunkDark")
+    if [ "$cs" = "HeliosSolarpunk" ]; then
+      echo "helios"
+    else
+      echo "selene"
+    fi
+  fi
+}
+
+apply_mode() {
+  local mode="$1"
+  local color_scheme plasma_style laf icon_theme gtk_dark color_pref konsole_profile
+  local starship_src eza_src bar_preset dock_preset wp_dir wp_prefix
+
+  if [ "$mode" = "helios" ]; then
+    color_scheme="HeliosSolarpunk"
+    plasma_style="Helios"
+    laf="org.daniel.helios"
+    icon_theme="Fluent-green-light"
+    gtk_dark="false"
+    color_pref="prefer-light"
+    konsole_profile="Helios.profile"
+    starship_src="$HOME/.config/starship-helios.toml"
+    eza_src="$HOME/.config/eza/theme-helios.yml"
+    bar_preset="$HOME/.config/panel-colorizer/presets/Helios Glass Bar"
+    dock_preset="$HOME/.config/panel-colorizer/presets/Helios Dock"
+    wp_dir="$HOME/Pictures/Wallpapers/Helios"
+    wp_prefix="helios"
+  elif [ "$mode" = "selene" ]; then
+    color_scheme="LunarpunkDark"
+    plasma_style="Lunarpunk"
+    laf="org.daniel.selene"
+    icon_theme="Fluent-teal-dark"
+    gtk_dark="true"
+    color_pref="prefer-dark"
+    konsole_profile="Lunarpunk.profile"
+    starship_src="$HOME/.config/starship-selene.toml"
+    eza_src="$HOME/.config/eza/theme-selene.yml"
+    bar_preset="$HOME/.config/panel-colorizer/presets/Lunarpunk Glass Bar"
+    dock_preset="$HOME/.config/panel-colorizer/presets/Lunarpunk Dock"
+    wp_dir="$HOME/Pictures/Wallpapers/Lunarpunk"
+    wp_prefix="lunarpunk"
+  else
+    echo "Usage: helios-selene {helios|selene|toggle|status|cycle [on [HH:MM HH:MM]|off|sync|status]}"
+    exit 1
+  fi
+
+  # ZERO-RESTART LIVE SWITCHING (sub-second transition, zero SVG cache rebuild, zero flicker)
+
+  # 1. Load NEW icon theme FIRST, THEN apply ColorScheme so every open Qt/KDE app repaints in-phase with the new icons!
+  (
+    if [ -x /usr/libexec/plasma-changeicons ]; then
+      /usr/libexec/plasma-changeicons "$icon_theme" >/dev/null 2>&1 || true
+    else
+      kwriteconfig6 --file kdeglobals --group Icons --key Theme "$icon_theme"
+    fi
+    plasma-apply-colorscheme "$color_scheme" >/dev/null 2>&1 || true
+    kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage "$laf"
+    # Refresh any open Dolphin windows so folder pixmaps update immediately in-phase
+    if command -v qdbus-qt6 >/dev/null 2>&1; then
+      for dsvc in $(qdbus-qt6 2>/dev/null | grep "org.kde.dolphin" || true); do
+        qdbus-qt6 "$dsvc" /dolphin/Dolphin_1/actions/view_redisplay trigger >/dev/null 2>&1 || true
+      done
+    fi
+  ) &
+
+  # 3. Panel Colorizer instant D-Bus preset switch (no plasmashell restart!)
+  if command -v qdbus-qt6 >/dev/null 2>&1; then
+    for svc in $(qdbus-qt6 2>/dev/null | grep "luisbocanegra.panel.colorizer" || true); do
+      case "$svc" in
+        *.c690.*) qdbus-qt6 "$svc" /preset preset "$bar_preset" >/dev/null 2>&1 & ;;
+        *.c800.*) qdbus-qt6 "$svc" /preset preset "$dock_preset" >/dev/null 2>&1 & ;;
+      esac
+    done
+  fi
+
+  # 4. Wallpapers live via PlasmaShell D-Bus (dispatched asynchronously so UI & CLI never block on PNG decode)
+  (
+    qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+var allDesktops = desktops();
+for (var i = 0; i < allDesktops.length; i++) {
+    var d = allDesktops[i];
+    var g = screenGeometry(d.screen);
+    var wp = 'file://${wp_dir}/${wp_prefix}-laptop-1920x1080.png';
+    if (g.height > g.width) {
+        wp = 'file://${wp_dir}/${wp_prefix}-vertical-1080x2560.png';
+    } else if (g.width >= 2500) {
+        wp = 'file://${wp_dir}/${wp_prefix}-ultrawide-2560x1080.png';
+    }
+    d.wallpaperPlugin = 'org.kde.image';
+    d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];
+    d.writeConfig('Image', wp);
+    d.writeConfig('FillMode', 2);
+}
+" >/dev/null 2>&1
+  ) </dev/null >/dev/null 2>&1 &
+  disown 2>/dev/null || true
+
+  # 5. GTK3, GTK4, Flatpak/libadwaita, Konsole, Starship & eza (all in parallel)
+  (
+    for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+      if [ -f "$f" ]; then
+        sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=$gtk_dark/" "$f"
+        sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icon_theme/" "$f"
+      fi
+    done
+    if command -v gsettings >/dev/null 2>&1; then
+      gsettings set org.gnome.desktop.interface icon-theme "$icon_theme" 2>/dev/null || true
+      gsettings set org.gnome.desktop.interface color-scheme "$color_pref" 2>/dev/null || true
+    fi
+    kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "$konsole_profile"
+    [ -f "$starship_src" ] && cp "$starship_src" "$HOME/.config/starship.toml"
+    [ -f "$eza_src" ] && cp "$eza_src" "$HOME/.config/eza/theme.yml"
+  ) &
+
+  wait
+
+  echo "$mode" > "$STATE_FILE"
+  if command -v notify-send >/dev/null 2>&1; then
+    if [ "$mode" = "helios" ]; then
+      notify-send -i "$HOME/.local/share/icons/helios-sun-idle.svg" "Helios & Selene" "$(tr_msg HELIOS_ON)"
+    else
+      notify-send -i "$HOME/.local/share/icons/lunarpunk-moon-idle.svg" "Helios & Selene" "$(tr_msg SELENE_ON)"
+    fi
+  fi
+  echo "$(tr_msg ACTIVE_THEME): $mode"
+}
+
+compute_cycle_mode() {
+  local sunrise="06:30"
+  local sunset="18:00"
+  if [ -f "$CYCLE_CONF" ]; then
+    # shellcheck disable=SC1090
+    source "$CYCLE_CONF"
+  fi
+  python3 - "$sunrise" "$sunset" << 'PYEOF'
+import datetime, sys
+sr_h, sr_m = map(int, sys.argv[1].split(":"))
+ss_h, ss_m = map(int, sys.argv[2].split(":"))
+now = datetime.datetime.now()
+now_m = now.hour * 60 + now.minute
+sr = sr_h * 60 + sr_m
+ss = ss_h * 60 + ss_m
+print("helios" if sr <= now_m < ss else "selene")
+PYEOF
+}
+
+case "${1:-status}" in
+  helios|selene)
+    apply_mode "$1"
+    ;;
+  toggle)
+    if [ "$(current_mode)" = "helios" ]; then
+      apply_mode "selene"
+    else
+      apply_mode "helios"
+    fi
+    ;;
+  status)
+    echo "$(tr_msg ACTIVE_THEME): $(current_mode)"
+    if systemctl --user is-active helios-selene-cycle.timer >/dev/null 2>&1; then
+      echo "$(tr_msg CYCLE_ON) ($(cat "$CYCLE_CONF" 2>/dev/null | tr '\n' ' '))"
+    else
+      echo "$(tr_msg CYCLE_OFF)"
+    fi
+    ;;
+  cycle)
+    sub="${2:-status}"
+    case "$sub" in
+      on)
+        sr="${3:-06:30}"
+        ss="${4:-18:00}"
+        printf "sunrise=%s\nsunset=%s\n" "$sr" "$ss" > "$CYCLE_CONF"
+        systemctl --user daemon-reload
+        systemctl --user enable --now helios-selene-cycle.timer
+        echo "$(tr_msg CYCLE_ON) (Helios ${sr} -> Selene ${ss})"
+        target=$(compute_cycle_mode)
+        if [ "$target" != "$(current_mode)" ]; then
+          apply_mode "$target"
+        fi
+        ;;
+      off)
+        systemctl --user disable --now helios-selene-cycle.timer 2>/dev/null || true
+        echo "$(tr_msg CYCLE_OFF)"
+        ;;
+      sync)
+        target=$(compute_cycle_mode)
+        if [ "$target" != "$(current_mode)" ]; then
+          apply_mode "$target"
+        fi
+        ;;
+      *)
+        "$0" status
+        ;;
+    esac
+    ;;
+  *)
+    echo "Usage: helios-selene {helios|selene|toggle|status|cycle [on [HH:MM HH:MM]|off|sync|status]}"
+    exit 1
+    ;;
+esac

@@ -1,0 +1,90 @@
+# Lunarpunk Dark — Structured 2-line Starship Prompt (User + Folder + Git + Date/Time)
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+
+format = """
+[╭─](muted) $username$directory$git_branch$git_status$golang$python$nodejs$rust$docker_context$fill$cmd_duration$time
+[╰─](muted)$character"""
+
+palette = "lunarpunk"
+
+[palettes.lunarpunk]
+teal = "#2dd4bf"
+cyan = "#38bdf8"
+violet = "#a78bfa"
+emerald = "#34d399"
+amber = "#fbbf24"
+coral = "#f87171"
+muted = "#5c6b89"
+line = "#27314a"
+text = "#d8e1f0"
+
+[username]
+show_always = true
+style_user = "bold cyan"
+style_root = "bold coral"
+format = "[󰖔 $user]($style) "
+
+[directory]
+home_symbol = "󰋜 ~"
+style = "bold teal"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+read_only_style = "coral"
+format = "[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+symbol = " "
+style = "bold violet"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "amber"
+format = '([\[$all_status$ahead_behind\]]($style) )'
+
+[golang]
+symbol = " "
+style = "cyan"
+format = "[$symbol($version )]($style)"
+
+[python]
+symbol = " "
+style = "amber"
+format = "[$symbol($version )]($style)"
+
+[nodejs]
+symbol = " "
+style = "emerald"
+format = "[$symbol($version )]($style)"
+
+[rust]
+symbol = " "
+style = "coral"
+format = "[$symbol($version )]($style)"
+
+[docker_context]
+symbol = " "
+style = "cyan"
+format = "[$symbol$context]($style) "
+
+[fill]
+symbol = "─"
+style = "line"
+
+[cmd_duration]
+min_time = 2000
+style = "amber"
+format = " [󰔟 $duration]($style)"
+
+[time]
+disabled = false
+time_format = "%d/%m %H:%M"
+style = "muted"
+format = " [󰥔 $time]($style)"
+
+[character]
+success_symbol = "[❯](bold emerald) "
+error_symbol = "[❯](bold coral) "
+vimcmd_symbol = "[❮](bold teal) "

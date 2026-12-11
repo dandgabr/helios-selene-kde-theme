@@ -1,0 +1,60 @@
+# Helios Solarpunk Light theme for eza
+colourful: true
+
+filekinds:
+  normal: {foreground: "#1e2a23"}
+  directory: {foreground: "#1e7a56", is_bold: true}
+  symlink: {foreground: "#15746a"}
+  pipe: {foreground: "#6e7f74"}
+  block_device: {foreground: "#b4680c"}
+  char_device: {foreground: "#b4680c"}
+  socket: {foreground: "#864a94"}
+  special: {foreground: "#864a94"}
+  executable: {foreground: "#c2542d", is_bold: true}
+  mount_point: {foreground: "#15746a", is_underline: true}
+
+perms:
+  user_read: {foreground: "#1e7a56"}
+  user_write: {foreground: "#b4680c"}
+  user_execute_file: {foreground: "#c2542d"}
+  user_execute_other: {foreground: "#c2542d"}
+  group_read: {foreground: "#6e7f74"}
+  group_write: {foreground: "#b4680c"}
+  group_execute: {foreground: "#1e7a56"}
+  other_read: {foreground: "#6e7f74"}
+  other_write: {foreground: "#b93830"}
+  other_execute: {foreground: "#1e7a56"}
+  punctuation: {foreground: "#9aa89e"}
+
+size:
+  major: {foreground: "#15746a"}
+  minor: {foreground: "#6e7f74"}
+  number_byte: {foreground: "#6e7f74"}
+  number_kilo: {foreground: "#15746a"}
+  number_mega: {foreground: "#1e7a56"}
+  number_giga: {foreground: "#b4680c", is_bold: true}
+  number_huge: {foreground: "#b93830", is_bold: true}
+  unit_byte: {foreground: "#9aa89e"}
+  unit_kilo: {foreground: "#6e7f74"}
+  unit_mega: {foreground: "#1e7a56"}
+  unit_giga: {foreground: "#b4680c"}
+  unit_huge: {foreground: "#b93830"}
+
+users:
+  user_you: {foreground: "#864a94"}
+  user_root: {foreground: "#b93830", is_bold: true}
+  user_other: {foreground: "#6e7f74"}
+  group_yours: {foreground: "#6e7f74"}
+  group_other: {foreground: "#9aa89e"}
+
+date: {foreground: "#6e7f74"}
+punctuation: {foreground: "#9aa89e"}
+header: {foreground: "#c2542d", is_bold: true, is_underline: true}
+
+git:
+  new: {foreground: "#1e7a56"}
+  modified: {foreground: "#b4680c"}
+  deleted: {foreground: "#b93830"}
+  renamed: {foreground: "#15746a"}
+  ignored: {foreground: "#9aa89e"}
+  conflicted: {foreground: "#b93830", is_bold: true}

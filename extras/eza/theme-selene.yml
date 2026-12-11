@@ -1,0 +1,60 @@
+# Lunarpunk Dark theme for eza
+colourful: true
+
+filekinds:
+  normal: {foreground: "#d8e1f0"}
+  directory: {foreground: "#2dd4bf", is_bold: true}
+  symlink: {foreground: "#38bdf8"}
+  pipe: {foreground: "#7d8ba6"}
+  block_device: {foreground: "#fbbf24"}
+  char_device: {foreground: "#fbbf24"}
+  socket: {foreground: "#a78bfa"}
+  special: {foreground: "#a78bfa"}
+  executable: {foreground: "#34d399", is_bold: true}
+  mount_point: {foreground: "#38bdf8", is_underline: true}
+
+perms:
+  user_read: {foreground: "#2dd4bf"}
+  user_write: {foreground: "#fbbf24"}
+  user_execute_file: {foreground: "#34d399"}
+  user_execute_other: {foreground: "#34d399"}
+  group_read: {foreground: "#7d8ba6"}
+  group_write: {foreground: "#d97706"}
+  group_execute: {foreground: "#34d399"}
+  other_read: {foreground: "#7d8ba6"}
+  other_write: {foreground: "#f87171"}
+  other_execute: {foreground: "#34d399"}
+  punctuation: {foreground: "#4a5876"}
+
+size:
+  major: {foreground: "#38bdf8"}
+  minor: {foreground: "#7d8ba6"}
+  number_byte: {foreground: "#7d8ba6"}
+  number_kilo: {foreground: "#38bdf8"}
+  number_mega: {foreground: "#2dd4bf"}
+  number_giga: {foreground: "#fbbf24", is_bold: true}
+  number_huge: {foreground: "#f87171", is_bold: true}
+  unit_byte: {foreground: "#4a5876"}
+  unit_kilo: {foreground: "#7d8ba6"}
+  unit_mega: {foreground: "#2dd4bf"}
+  unit_giga: {foreground: "#fbbf24"}
+  unit_huge: {foreground: "#f87171"}
+
+users:
+  user_you: {foreground: "#a78bfa"}
+  user_root: {foreground: "#f87171", is_bold: true}
+  user_other: {foreground: "#7d8ba6"}
+  group_yours: {foreground: "#7d8ba6"}
+  group_other: {foreground: "#4a5876"}
+
+date: {foreground: "#7d8ba6"}
+punctuation: {foreground: "#4a5876"}
+header: {foreground: "#a78bfa", is_bold: true, is_underline: true}
+
+git:
+  new: {foreground: "#34d399"}
+  modified: {foreground: "#fbbf24"}
+  deleted: {foreground: "#f87171"}
+  renamed: {foreground: "#38bdf8"}
+  ignored: {foreground: "#4a5876"}
+  conflicted: {foreground: "#f87171", is_bold: true}

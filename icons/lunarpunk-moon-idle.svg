@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="haloIdle" cx="50%" cy="50%" r="50%">
+      <stop offset="62%" stop-color="#99f6e4" stop-opacity="0.34"/>
+      <stop offset="84%" stop-color="#2dd4bf" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sphereIdle" cx="38%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#f5fcfb"/>
+      <stop offset="48%" stop-color="#d4ecea"/>
+      <stop offset="82%" stop-color="#94c6c4"/>
+      <stop offset="100%" stop-color="#5d8f96"/>
+    </radialGradient>
+    <clipPath id="moonClipIdle">
+      <circle cx="32" cy="32" r="22"/>
+    </clipPath>
+  </defs>
+  <!-- Soft moonlight glow -->
+  <circle cx="32" cy="32" r="31" fill="url(#haloIdle)"/>
+  <!-- Full moon sphere -->
+  <circle cx="32" cy="32" r="22" fill="url(#sphereIdle)"/>
+  <!-- Lunar maria & craters -->
+  <g clip-path="url(#moonClipIdle)" fill="#476e7c">
+    <ellipse cx="25" cy="23" rx="6.5" ry="5.2" opacity="0.22" transform="rotate(-18 25 23)"/>
+    <ellipse cx="38" cy="24" rx="5.5" ry="4.5" opacity="0.18" transform="rotate(15 38 24)"/>
+    <ellipse cx="41" cy="34" rx="6.2" ry="4.8" opacity="0.24" transform="rotate(-10 41 34)"/>
+    <ellipse cx="28" cy="37" rx="4.2" ry="3.4" opacity="0.16" transform="rotate(22 28 37)"/>
+    <circle cx="21" cy="33" r="2.6" opacity="0.22"/>
+    <circle cx="34" cy="44" r="3.1" opacity="0.20"/>
+    <circle cx="44" cy="20" r="1.8" opacity="0.18"/>
+    <circle cx="32" cy="17" r="2.0" opacity="0.15"/>
+    <circle cx="23" cy="43" r="1.7" opacity="0.18"/>
+  </g>
+  <!-- Crisp luminous rim -->
+  <circle cx="32" cy="32" r="22" fill="none" stroke="#e6faf8" stroke-opacity="0.45" stroke-width="0.9"/>
+</svg>

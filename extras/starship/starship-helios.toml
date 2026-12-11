@@ -1,0 +1,90 @@
+# Helios Solarpunk — Structured 2-line Starship Prompt (User + Folder + Git + Date/Time)
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+
+format = """
+[╭─](muted) $username$directory$git_branch$git_status$golang$python$nodejs$rust$docker_context$fill$cmd_duration$time
+[╰─](muted)$character"""
+
+palette = "helios"
+
+[palettes.helios]
+emerald = "#1e7a56"
+amber = "#c97a16"
+terracotta = "#c2542d"
+teal = "#15746a"
+plum = "#864a94"
+coral = "#b93830"
+muted = "#6e7f74"
+line = "#d3cab4"
+text = "#1e2a23"
+
+[username]
+show_always = true
+style_user = "bold amber"
+style_root = "bold coral"
+format = "[󰖙 $user]($style) "
+
+[directory]
+home_symbol = "󰋜 ~"
+style = "bold emerald"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+read_only_style = "coral"
+format = "[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+symbol = " "
+style = "bold terracotta"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "amber"
+format = '([\[$all_status$ahead_behind\]]($style) )'
+
+[golang]
+symbol = " "
+style = "teal"
+format = "[$symbol($version )]($style)"
+
+[python]
+symbol = " "
+style = "amber"
+format = "[$symbol($version )]($style)"
+
+[nodejs]
+symbol = " "
+style = "emerald"
+format = "[$symbol($version )]($style)"
+
+[rust]
+symbol = " "
+style = "terracotta"
+format = "[$symbol($version )]($style)"
+
+[docker_context]
+symbol = " "
+style = "teal"
+format = "[$symbol$context]($style) "
+
+[fill]
+symbol = "─"
+style = "line"
+
+[cmd_duration]
+min_time = 2000
+style = "amber"
+format = " [󰔟 $duration]($style)"
+
+[time]
+disabled = false
+time_format = "%d/%m %H:%M"
+style = "muted"
+format = " [󰥔 $time]($style)"
+
+[character]
+success_symbol = "[❯](bold emerald) "
+error_symbol = "[❯](bold coral) "
+vimcmd_symbol = "[❮](bold amber) "

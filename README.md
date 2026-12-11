@@ -1,0 +1,90 @@
+# Helios & Selene — Solarpunk & Lunarpunk Theme Suite for KDE Plasma 6
+
+[![KDE Plasma 6](https://img.shields.io/badge/KDE%20Plasma-6.x-1d99f3?style=flat-square&logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
+[![Wayland](https://img.shields.io/badge/Wayland-Ready-2dd4bf?style=flat-square)](https://wayland.freedesktop.org/)
+[![License: GPL-3.0](https://img.shields.io/badge/Theme%20License-GPL--3.0--or--later-1e7a56?style=flat-square)](LICENSE)
+[![Wallpapers: CC-BY-SA-4.0](https://img.shields.io/badge/Wallpapers-CC--BY--SA--4.0-d97706?style=flat-square)](LICENSE)
+
+**Helios & Selene** is a dual-mode desktop and terminal theme suite for **KDE Plasma 6**, built for long-session visual comfort, flat-glass restraint, and live Day/Night switching without restarting `plasmashell`.
+
+| **Helios** (Solarpunk Light) | **Selene** (Lunarpunk Dark) |
+| :---: | :---: |
+| ![Helios Solarpunk Preview](assets/helios-preview.png) | ![Selene Lunarpunk Preview](assets/selene-preview.png) |
+| Warm parchment surfaces (`#f3efe4`), botanical leaf green (`#1e7a56`), sunlit amber (`#d97706`), and golden Sun launcher icons. | Deep midnight indigo (`#111521`), bioluminescent cyan (`#2dd4bf`), soft moonlit text (`#d8e1f0`), and Full Moon launcher icons. |
+
+---
+
+## Why Two Modes?
+
+Most light themes use blinding `#FFFFFF` backgrounds that trigger eye strain, while most dark themes clip contrast into flat black. **Helios & Selene** pairs two calibrated palettes designed for visual comfort across changing ambient light:
+
+- **Use one or both:** Install **Helios** standalone, **Selene** standalone, or both together.
+- **Zero-restart live switching:** The `helios-selene` CLI transitions color schemes, icon themes, Panel Colorizer glass bars, multi-monitor wallpapers, GTK3/GTK4/Flatpak portals, Konsole, Starship, and `eza` live over D-Bus without restarting `plasmashell`.
+- **Optional Solar/Lunar cycle:** Automate day/night transitions on a `systemd --user` timer (`helios-selene cycle on 06:30 18:00`).
+- **Internationalized (i18n):** English default with FreeDesktop `.desktop` and `metadata.json` translations, automatic `$LANG` detection in the CLI, and a GNU `gettext` template (`po/helios-selene.pot`).
+
+---
+
+## Color Palettes
+
+| Role | Helios (Solarpunk Light) | Selene (Lunarpunk Dark) |
+| :--- | :--- | :--- |
+| **Window Background** | `#f3efe4` (Warm Parchment) | `#111521` (Midnight Indigo) |
+| **View / Editor Surface** | `#f6f3ea` (Soft Linen) | `#0d1019` (Deep Slate) |
+| **Primary Text** | `#1e2a23` (Forest Charcoal) | `#d8e1f0` (Moonlit Silver) |
+| **Muted Text** | `#5f7066` (Sage Gray) | `#7d8ba6` (Twilight Slate) |
+| **Primary Accent** | `#1e7a56` (Botanical Green) | `#2dd4bf` (Bioluminescent Cyan) |
+| **Secondary Accent** | `#d97706` (Sunlit Amber) | `#a78bfa` (Nocturnal Violet) |
+
+---
+
+## Quick Start
+
+```bash
+git clone https://github.com/dandgabr/helios-selene-kde-theme.git
+cd helios-selene-kde-theme
+./install.sh
+```
+
+Switch modes from a terminal or via the **Toggle Helios / Selene** entry in your application launcher:
+
+```bash
+helios-selene helios                    # Switch to Solarpunk Light
+helios-selene selene                    # Switch to Lunarpunk Dark
+helios-selene toggle                    # 1-click toggle
+helios-selene cycle on 06:30 18:00      # Enable automatic Solar/Lunar cycle
+helios-selene cycle off                 # Disable automatic cycle
+```
+
+---
+
+## Live Switching Architecture
+
+```mermaid
+flowchart LR
+    Trigger["helios-selene toggle / systemd timer"] --> Icons["plasma-changeicons (KIconLoader)"]
+    Icons --> Colors["plasma-apply-colorscheme"]
+    Colors --> Dolphin["Dolphin D-Bus view_redisplay"]
+    Trigger --> Panel["Panel Colorizer D-Bus Preset"]
+    Trigger --> Wallpapers["PlasmaShell D-Bus evaluateScript"]
+    Trigger --> Ecosystem["GTK3/GTK4 + gsettings + Konsole + Starship + eza"]
+```
+
+Icon themes are applied **before** color schemes so open Qt/KDE windows repaint in-phase with the new icon set.
+
+---
+
+## Documentation
+
+- [Installation & Companion Setup](docs/INSTALLATION.md) — standalone KDE System Settings install, Nerd Fonts, Fluent icons, Panel Colorizer, and uninstall steps.
+- [Solar/Lunar Cycle & CLI Reference](docs/SOLAR_LUNAR_CYCLE.md) — full command reference, `systemd --user` timer configuration, and troubleshooting.
+- [Publishing to KDE Store (Pling)](docs/KDE_STORE_PUBLISH.md) — ready-to-upload archive mapping (`dist/`) and listing metadata for `store.kde.org`.
+
+## Contributing & Translations
+
+To add a new language for the `helios-selene` CLI, translate `po/helios-selene.pot` and compile it to `~/.local/share/locale/<lang>/LC_MESSAGES/helios-selene.mo`. Pull requests for `.desktop` and `metadata.json` translations are welcome.
+
+## License
+
+- Global Themes, Plasma Styles, Color Schemes, SVGs, and scripts: **GPL-3.0-or-later**
+- Wallpapers (`2560x1080`, `1920x1080`, `1080x2560`): **CC-BY-SA-4.0**

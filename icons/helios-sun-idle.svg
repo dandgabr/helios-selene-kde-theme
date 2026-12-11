@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="sunHaloIdle" cx="50%" cy="50%" r="50%">
+      <stop offset="48%" stop-color="#fde047" stop-opacity="0.40"/>
+      <stop offset="82%" stop-color="#f59e0b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunCoreIdle" cx="40%" cy="36%" r="62%">
+      <stop offset="0%" stop-color="#fefce8"/>
+      <stop offset="48%" stop-color="#fcd34d"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#sunHaloIdle)"/>
+  <!-- Clean modern geometric solar rays -->
+  <g stroke="#d97706" stroke-width="2.6" stroke-linecap="round" opacity="0.88">
+    <line x1="32" y1="6" x2="32" y2="11"/>
+    <line x1="32" y1="53" x2="32" y2="58"/>
+    <line x1="6" y1="32" x2="11" y2="32"/>
+    <line x1="53" y1="32" x2="58" y2="32"/>
+    <line x1="13.6" y1="13.6" x2="17.2" y2="17.2"/>
+    <line x1="46.8" y1="46.8" x2="50.4" y2="50.4"/>
+    <line x1="50.4" y1="13.6" x2="46.8" y2="17.2"/>
+    <line x1="17.2" y1="46.8" x2="13.6" y2="50.4"/>
+  </g>
+  <circle cx="32" cy="32" r="15.5" fill="url(#sunCoreIdle)"/>
+  <circle cx="32" cy="32" r="15.5" fill="none" stroke="#fef9c3" stroke-opacity="0.65" stroke-width="1"/>
+</svg>

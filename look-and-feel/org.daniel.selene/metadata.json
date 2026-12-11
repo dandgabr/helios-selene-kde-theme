@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Daniel"
+            }
+        ],
+        "Category": "",
+        "Description": "Lunarpunk Dark global theme from the Helios & Selene family — deep midnight indigo, bioluminescent cyan accents, soft moonlit typography, and subtle frosted glass.",
+        "Description[pt_BR]": "Tema global Lunarpunk Escuro da família Helios & Selene — índigo noturno profundo, acentos ciano bioluminescentes, tipografia suave e vidro fosco sutil.",
+        "EnabledByDefault": true,
+        "Id": "org.daniel.selene",
+        "License": "GPL-3.0-or-later",
+        "Name": "Selene (Lunarpunk)",
+        "Version": "1.0.0"
+    }
+}

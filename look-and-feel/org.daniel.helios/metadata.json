@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Daniel"
+            }
+        ],
+        "Category": "",
+        "Description": "Solarpunk Light global theme from the Helios & Selene family — warm eye-friendly parchment surfaces, botanical leaf green, sunlit amber, and subtle frosted glass.",
+        "Description[pt_BR]": "Tema global Solarpunk Claro da família Helios & Selene — pergaminho quente confortável para os olhos, verde-folha botânico, âmbar solar e vidro fosco sutil.",
+        "EnabledByDefault": true,
+        "Id": "org.daniel.helios",
+        "License": "GPL-3.0-or-later",
+        "Name": "Helios (Solarpunk)",
+        "Version": "1.0.0"
+    }
+}
