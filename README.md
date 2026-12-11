@@ -73,13 +73,30 @@ helios-selene cycle off                 # Disable automatic cycle
 ## Live Switching Architecture
 
 ```mermaid
-flowchart LR
-    Trigger["helios-selene toggle / systemd timer"] --> Icons["plasma-changeicons (KIconLoader)"]
-    Icons --> Colors["plasma-apply-colorscheme"]
-    Colors --> Dolphin["Dolphin D-Bus view_redisplay"]
-    Trigger --> Panel["Panel Colorizer D-Bus Preset"]
-    Trigger --> Wallpapers["PlasmaShell D-Bus evaluateScript"]
-    Trigger --> Ecosystem["GTK3/GTK4 + gsettings + Konsole + Starship + eza"]
+flowchart TD
+    Trigger["helios-selene toggle or systemd timer"]
+
+    subgraph Phase1["1. In-Phase Qt / KDE Refresh"]
+        direction LR
+        Icons["plasma-changeicons"] --> Colors["plasma-apply-colorscheme"] --> Dolphin["Dolphin D-Bus view_redisplay"]
+    end
+
+    subgraph Phase2["2. Parallel Live Updates"]
+        direction LR
+        Panel["Panel Colorizer D-Bus Preset"]
+        Wallpapers["PlasmaShell Wallpapers"]
+        Apps["GTK, Konsole, Starship, eza"]
+    end
+
+    Trigger --> Phase1
+    Trigger --> Phase2
+
+    classDef trigger fill:#1e7a56,stroke:#2dd4bf,color:#ffffff,stroke-width:2px
+    classDef node fill:#111521,stroke:#2dd4bf,color:#f1f5f9,stroke-width:1.5px
+    classDef group fill:#171c2b,stroke:#38bdf8,color:#e2e8f0,stroke-width:1px
+
+    class Trigger trigger
+    class Icons,Colors,Dolphin,Panel,Wallpapers,Apps node
 ```
 
 Icon themes are applied **before** color schemes so open Qt/KDE windows repaint in-phase with the new icon set.
