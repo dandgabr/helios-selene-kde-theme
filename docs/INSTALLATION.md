@@ -60,13 +60,15 @@ The Helios and Lunarpunk Konsole profiles use your account's default shell. Sele
 
 Re-run the matching installer to replace the early profiles that forced Bash. Fully quit and reopen Konsole after upgrading so it reloads the repaired profiles.
 
-To use the themed Starship prompt, install `starship` and add this line at the end of your interactive startup file. Use `~/.bashrc` for Bash or `${ZDOTDIR:-$HOME}/.zshrc` for Zsh. In Zsh, place the line after Oh My Zsh or any other shell setup.
+To enable the terminal enhancements, add this line at the end of your interactive startup file. Use `~/.bashrc` for Bash or `${ZDOTDIR:-$HOME}/.zshrc` for Zsh. In Zsh, place the line after Oh My Zsh or any other shell setup.
 
 ```sh
-[ -r "$HOME/.config/helios-selene/prompt.sh" ] && . "$HOME/.config/helios-selene/prompt.sh"
+[ -r "$HOME/.config/helios-selene/prompt.sh" ] && . "$HOME/.config/helios-selene/prompt.sh" --tools
 ```
 
-If the file already initializes Starship, replace that initialization with this line so Starship starts once. Open a fresh terminal. Bash and Zsh use the same two palettes. The switcher updates the palette at the next prompt, while the standalone installers select their own palette. The theme stores its active palette at `~/.config/helios-selene/starship.toml` and leaves your general `~/.config/starship.toml` available for other setups.
+The setup loads the same interactive aliases in Bash and Zsh. With `eza`, `ls`, `ll`, `la` and `lt` list files with color and icons. `bat` or `batcat` highlights `cat` output and provides the default `man` pager when `col` is installed and `MANPAGER` is unset. With `duf`, bare `df` gets a formatted view and commands such as `df -h` still use the system `df`. `grep` and `ip` use automatic color. Place your own aliases below this line to override the defaults. Omit `--tools` to load just the Starship prompt.
+
+Install `starship` to enable the themed prompt. If the file already initializes Starship, replace that initialization with this line so Starship starts once. Open a fresh terminal. Bash and Zsh use the same two palettes. The switcher updates the palette at the next prompt, while the standalone installers select their own palette. The theme stores its active palette at `~/.config/helios-selene/starship.toml` and leaves your general `~/.config/starship.toml` available for other setups.
 
 ## Uninstall
 

@@ -77,9 +77,9 @@ check_dep "eza (modern ls)" "$HAS_EZA" "Optional — presets saved to ~/.config/
 
 echo ""
 case "$(basename "${SHELL:-shell}")" in
-  bash) echo 'Optional Starship prompt: source ~/.config/helios-selene/prompt.sh at the end of ~/.bashrc.' ;;
-  zsh) echo 'Optional Starship prompt: source ~/.config/helios-selene/prompt.sh at the end of .zshrc (in $ZDOTDIR or $HOME).' ;;
-  *) echo 'Optional Starship prompt: see docs/INSTALLATION.md for Bash and Zsh setup.' ;;
+  bash) echo 'Optional terminal setup: source ~/.config/helios-selene/prompt.sh --tools at the end of ~/.bashrc.' ;;
+  zsh) echo 'Optional terminal setup: source ~/.config/helios-selene/prompt.sh --tools at the end of .zshrc (in $ZDOTDIR or $HOME).' ;;
+  *) echo 'Optional terminal setup: see docs/INSTALLATION.md for Bash and Zsh setup.' ;;
 esac
 
 echo "Usage:"

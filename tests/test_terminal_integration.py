@@ -38,6 +38,7 @@ fi
         self.env = dict(os.environ, HOME=str(self.home), ZDOTDIR=str(self.home),
                         PATH=f'{self.bin}:{os.environ["PATH"]}')
         self.env.pop('STARSHIP_CONFIG', None)
+        self.env.pop('MANPAGER', None)
         for rc in ('.bashrc', '.zshrc'):
             (self.home / rc).write_text('USER_RC=kept\n')
 
@@ -74,6 +75,69 @@ printf '%s\\n' "$USER_RC $THEMED_SHELL $STARSHIP_CONFIG"
         self.run_command(str(switcher), 'helios')
         self.assertEqual(active.resolve(), self.config / 'starship-helios.toml')
         self.assertEqual(self.starship.read_text(), 'add_newline = false\n')
+
+    def test_shell_setup_shares_visual_tools_in_bash_and_zsh(self):
+        self.run_command('bash', str(ROOT / 'install.sh'))
+        for tool in ('eza', 'duf', 'grep', 'ip'):
+            self.stub(tool, f'printf \"{tool}:%s\\n\" \"$*\"\n')
+        self.stub('batcat', 'printf \"batcat:%s\\n\" \"$*\"\n')
+        self.stub('col', 'exit 0\n')
+        self.stub('df', 'printf \"df:%s\\n\" \"$*\"\n')
+        for shell in ('bash', 'zsh'):
+            executable = shutil.which(shell)
+            if not executable:
+                continue
+            with self.subTest(shell=shell):
+                output = self.run_command(executable, '-ic', """
+PATH="$HOME/bin"
+alias bat=batcat
+. "$HOME/.config/helios-selene/prompt.sh" --tools
+alias ls ll la lt cat df grep ip
+eval "df"
+eval "df -h"
+PATH="$HOME/bin:/usr/bin:/bin" eval "$MANPAGER"
+printf '%s\\n' "$MANPAGER"
+""")
+                for setting in ('ls=', 'll=', 'la=', 'lt=',
+                                'eza --icons=auto --group-directories-first',
+                                'batcat --paging=never', 'df=', 'duf:', 'df:-h', 'batcat:-l man -p',
+                                'grep --color=auto', 'ip -color=auto',
+                                "sh -c 'col -bx | batcat -l man -p'"):
+                    self.assertIn(setting, output)
+
+    def test_existing_prompt_setup_does_not_enable_visual_aliases(self):
+        self.run_command('bash', str(ROOT / 'install.sh'))
+        self.stub('eza', 'exit 0\n')
+        output = self.run_command('zsh' if shutil.which('zsh') else 'bash', '-ic', """
+PATH="$HOME/bin"
+alias ls='ls -F'
+. "$HOME/.config/helios-selene/prompt.sh"
+alias ls
+""")
+        self.assertIn('ls -F', output)
+
+    def test_optional_visual_tools_leave_missing_commands_alone(self):
+        self.run_command('bash', str(ROOT / 'install.sh'))
+        self.stub('batcat', 'exit 0\n')
+        self.stub('col', 'exit 0\n')
+        self.stub('df', 'printf \"native df\\n\"\n')
+        for shell in ('bash', 'zsh'):
+            executable = shutil.which(shell)
+            if not executable:
+                continue
+            with self.subTest(shell=shell):
+                output = self.run_command(executable, '-ic', """
+PATH="$HOME/bin"
+export MANPAGER=less
+alias ls='ls -F'
+alias duf='df -h'
+. "$HOME/.config/helios-selene/prompt.sh" --tools
+alias ls
+eval 'df'
+printf '%s\\n' "$MANPAGER"
+""")
+                self.assertIn('ls -F', output)
+                self.assertTrue(output.endswith('native df\nless\n'))
 
     def test_suite_upgrade_aligns_prompt_with_current_mode(self):
         self.run_command('bash', str(ROOT / 'install.sh'))

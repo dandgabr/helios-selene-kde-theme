@@ -61,9 +61,9 @@ Most light themes use blinding `#FFFFFF` backgrounds that trigger eye strain, wh
 
 | Bundle | What's Included | Installer |
 | :--- | :--- | :--- |
-| **`Helios-Selene-Suite-Complete-v1.0.1.tar.gz`** | Both **Helios** & **Selene** + `helios-selene` 1-click switcher + Solar/Lunar cycle timer + all terminal presets | `./install.sh` |
-| **`Helios-Solarpunk-Complete-v1.0.1.tar.gz`** | Standalone **Helios (Solarpunk Light)** — Global Theme, Plasma Style, Colors, Wallpapers, Sun SVGs, Konsole/Starship/`eza` | `./install-helios.sh` |
-| **`Selene-Lunarpunk-Complete-v1.0.1.tar.gz`** | Standalone **Selene (Lunarpunk Dark)** — Global Theme, Plasma Style, Colors, Wallpapers, Moon SVGs, Konsole/Starship/`eza` | `./install-selene.sh` |
+| **`Helios-Selene-Suite-Complete-v1.0.2.tar.gz`** | Both **Helios** & **Selene** + `helios-selene` 1-click switcher + Solar/Lunar cycle timer + all terminal presets | `./install.sh` |
+| **`Helios-Solarpunk-Complete-v1.0.2.tar.gz`** | Standalone **Helios (Solarpunk Light)** — Global Theme, Plasma Style, Colors, Wallpapers, Sun SVGs, Konsole/Starship/`eza` | `./install-helios.sh` |
+| **`Selene-Lunarpunk-Complete-v1.0.2.tar.gz`** | Standalone **Selene (Lunarpunk Dark)** — Global Theme, Plasma Style, Colors, Wallpapers, Moon SVGs, Konsole/Starship/`eza` | `./install-selene.sh` |
 
 Individual KDE Store component packages (`Global Theme`, `Plasma Style`, `Color Scheme`, `Wallpapers`) are also attached to each release and reproducible via `./build-dist.sh`.
 
@@ -75,7 +75,7 @@ cd helios-selene-kde-theme
 ./install.sh
 ```
 
-For the themed prompt in your usual shell, follow the [Bash and Zsh setup](docs/INSTALLATION.md#konsole-and-the-starship-prompt).
+For the themed prompt, file listings and manuals in your usual shell, follow the [Bash and Zsh setup](docs/INSTALLATION.md#konsole-and-the-starship-prompt).
 
 Switch modes from a terminal or via the **Toggle Helios / Selene** entry in your application launcher:
 
