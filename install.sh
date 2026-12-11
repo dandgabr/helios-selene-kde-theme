@@ -11,6 +11,7 @@ mkdir -p "$HOME/.local/share/plasma/look-and-feel" \
          "$HOME/.local/share/applications" \
          "$HOME/.local/bin" \
          "$HOME/.config/eza" \
+         "$HOME/.config/helios-selene" \
          "$HOME/.config/panel-colorizer/presets" \
          "$HOME/.config/systemd/user"
 
@@ -21,6 +22,22 @@ cp -a "$ROOT/wallpapers/." "$HOME/.local/share/wallpapers/"
 cp -a "$ROOT/icons/." "$HOME/.local/share/icons/"
 cp -a "$ROOT/extras/konsole/." "$HOME/.local/share/konsole/"
 cp -a "$ROOT/extras/starship/." "$HOME/.config/"
+cp -a "$ROOT/extras/shell/prompt.sh" "$HOME/.config/helios-selene/"
+prompt_config="$HOME/.config/helios-selene/starship.toml"
+mode=$(cat "$HOME/.config/helios-selene/mode" 2>/dev/null || true)
+if [ "$mode" != helios ] && [ "$mode" != selene ]; then
+  case "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true)" in
+    HeliosSolarpunk) mode=helios ;;
+    LunarpunkDark) mode=selene ;;
+    *) mode= ;;
+  esac
+fi
+if [ -z "$mode" ] && [ ! -e "$prompt_config" ]; then
+  mode=selene
+fi
+if [ -n "$mode" ]; then
+  ln -sfnT "../starship-$mode.toml" "$prompt_config"
+fi
 cp -a "$ROOT/extras/eza/." "$HOME/.config/eza/"
 cp -a "$ROOT/extras/panel-colorizer/." "$HOME/.config/panel-colorizer/presets/"
 cp -a "$ROOT/extras/bin/helios-selene" "$HOME/.local/bin/"
@@ -59,6 +76,12 @@ check_dep "Starship prompt" "$HAS_STARSHIP" "Optional — presets saved to ~/.co
 check_dep "eza (modern ls)" "$HAS_EZA" "Optional — presets saved to ~/.config/eza/theme-{helios,selene}.yml"
 
 echo ""
+case "$(basename "${SHELL:-shell}")" in
+  bash) echo 'Optional Starship prompt: source ~/.config/helios-selene/prompt.sh at the end of ~/.bashrc.' ;;
+  zsh) echo 'Optional Starship prompt: source ~/.config/helios-selene/prompt.sh at the end of .zshrc (in $ZDOTDIR or $HOME).' ;;
+  *) echo 'Optional Starship prompt: see docs/INSTALLATION.md for Bash and Zsh setup.' ;;
+esac
+
 echo "Usage:"
 echo "  helios-selene helios                    # Solarpunk Light"
 echo "  helios-selene selene                    # Lunarpunk Dark"

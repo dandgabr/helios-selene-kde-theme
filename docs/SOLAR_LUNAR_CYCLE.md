@@ -12,6 +12,8 @@
 | `helios-selene cycle off` | Disables the automatic timer and keeps manual control. |
 | `helios-selene cycle sync` | Evaluates current local time against `cycle.conf` and switches only if needed (no-op if already in the target mode). |
 
+When your default Konsole profile is Helios or Lunarpunk, the switcher selects the corresponding profile for the next Konsole launch. The optional Starship setup uses the current palette in Bash and Zsh. See the [terminal setup](INSTALLATION.md#konsole-and-the-starship-prompt).
+
 ## Automatic Solar/Lunar Cycle
 
 Enabling the cycle writes your schedule to `~/.config/helios-selene/cycle.conf` and starts `helios-selene-cycle.timer` (which runs `helios-selene cycle sync` on boot and every 15 minutes):

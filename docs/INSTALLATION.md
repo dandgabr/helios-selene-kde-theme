@@ -54,7 +54,23 @@ Then select **Helios (Solarpunk)** or **Selene (Lunarpunk)** in **System Setting
    - [Starship](https://starship.rs/) — uses `~/.config/starship-helios.toml` and `~/.config/starship-selene.toml`
    - [eza](https://github.com/eza-community/eza) — uses `~/.config/eza/theme-helios.yml` and `~/.config/eza/theme-selene.yml`
 
+## Konsole and the Starship prompt
+
+The Helios and Lunarpunk Konsole profiles use your account's default shell. Select one in **Settings → Manage Profiles** to use its terminal colors. Once a themed profile is your default, `helios-selene` sets its counterpart as the default for the next Konsole launch. A custom default profile stays selected.
+
+Re-run the matching installer to replace the early profiles that forced Bash. Fully quit and reopen Konsole after upgrading so it reloads the repaired profiles.
+
+To use the themed Starship prompt, install `starship` and add this line at the end of your interactive startup file. Use `~/.bashrc` for Bash or `${ZDOTDIR:-$HOME}/.zshrc` for Zsh. In Zsh, place the line after Oh My Zsh or any other shell setup.
+
+```sh
+[ -r "$HOME/.config/helios-selene/prompt.sh" ] && . "$HOME/.config/helios-selene/prompt.sh"
+```
+
+If the file already initializes Starship, replace that initialization with this line so Starship starts once. Open a fresh terminal. Bash and Zsh use the same two palettes. The switcher updates the palette at the next prompt, while the standalone installers select their own palette. The theme stores its active palette at `~/.config/helios-selene/starship.toml` and leaves your general `~/.config/starship.toml` available for other setups.
+
 ## Uninstall
+
+Remove the optional `prompt.sh` line from your shell startup file if you added it. Select your preferred Konsole default profile before removing the Helios and Lunarpunk profiles.
 
 ```bash
 helios-selene cycle off 2>/dev/null || true
@@ -64,6 +80,9 @@ rm -rf ~/.local/share/plasma/look-and-feel/org.daniel.{helios,selene} \
        ~/.local/share/wallpapers/{Helios,Lunarpunk} \
        ~/.local/share/icons/{helios-sun,lunarpunk-moon}-{idle,active}.svg \
        ~/.local/bin/helios-selene \
+       ~/.local/share/konsole/{Helios,Lunarpunk}.{profile,colorscheme} \
+       ~/.config/helios-selene/{prompt.sh,starship.toml} \
+       ~/.config/starship-{helios,selene}.toml \
        ~/.local/share/applications/helios-selene-toggle.desktop \
        ~/.config/systemd/user/helios-selene-cycle.{service,timer}
 systemctl --user daemon-reload

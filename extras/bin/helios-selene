@@ -101,7 +101,7 @@ current_mode() {
 apply_mode() {
   local mode="$1"
   local color_scheme laf icon_theme fallback_icon gtk_dark color_pref konsole_profile
-  local starship_src eza_src bar_preset dock_preset wp_pkg_dir
+  local eza_src bar_preset dock_preset wp_pkg_dir
 
   if [ "$mode" = "helios" ]; then
     color_scheme="HeliosSolarpunk"
@@ -111,7 +111,6 @@ apply_mode() {
     gtk_dark="false"
     color_pref="prefer-light"
     konsole_profile="Helios.profile"
-    starship_src="$HOME/.config/starship-helios.toml"
     eza_src="$HOME/.config/eza/theme-helios.yml"
     bar_preset="$HOME/.config/panel-colorizer/presets/Helios Glass Bar"
     dock_preset="$HOME/.config/panel-colorizer/presets/Helios Dock"
@@ -124,7 +123,6 @@ apply_mode() {
     gtk_dark="true"
     color_pref="prefer-dark"
     konsole_profile="Lunarpunk.profile"
-    starship_src="$HOME/.config/starship-selene.toml"
     eza_src="$HOME/.config/eza/theme-selene.yml"
     bar_preset="$HOME/.config/panel-colorizer/presets/Lunarpunk Glass Bar"
     dock_preset="$HOME/.config/panel-colorizer/presets/Lunarpunk Dock"
@@ -132,6 +130,10 @@ apply_mode() {
   else
     echo "Usage: helios-selene {helios|selene|toggle|status|cycle [on [HH:MM HH:MM]|off|sync|status]}"
     exit 1
+  fi
+
+  if [ -f "$HOME/.config/starship-$mode.toml" ]; then
+    ln -sfnT "../starship-$mode.toml" "$CONFIG_DIR/starship.toml"
   fi
 
   # Gracefully fall back to Breeze icons if Fluent Icon Theme is not installed
@@ -193,7 +195,7 @@ for (var i = 0; i < allDesktops.length; i++) {
     disown 2>/dev/null || true
   fi
 
-  # 4. Optional ecosystem sync (GTK, Flatpak/gsettings, Konsole, Starship, eza — each skipped safely if absent)
+  # 4. Optional ecosystem sync (GTK, Flatpak/gsettings, Konsole and eza — each skipped safely if absent)
   (
     for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
       if [ -f "$f" ]; then
@@ -205,11 +207,13 @@ for (var i = 0; i < allDesktops.length; i++) {
       gsettings set org.gnome.desktop.interface icon-theme "$icon_theme" 2>/dev/null || true
       gsettings set org.gnome.desktop.interface color-scheme "$color_pref" 2>/dev/null || true
     fi
-    if command -v konsole >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/null 2>&1 && [ -f "$HOME/.local/share/konsole/$konsole_profile" ]; then
-      kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "$konsole_profile" 2>/dev/null || true
-    fi
-    if command -v starship >/dev/null 2>&1 && [ -f "$starship_src" ]; then
-      cp "$starship_src" "$HOME/.config/starship.toml"
+    if command -v kreadconfig6 >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/null 2>&1 &&
+       [ -f "$HOME/.local/share/konsole/$konsole_profile" ]; then
+      case "$(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile 2>/dev/null)" in
+        Helios.profile|Lunarpunk.profile)
+          kwriteconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile "$konsole_profile" 2>/dev/null || true
+          ;;
+      esac
     fi
     if command -v eza >/dev/null 2>&1 && [ -f "$eza_src" ]; then
       mkdir -p "$HOME/.config/eza"

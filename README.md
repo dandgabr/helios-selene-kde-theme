@@ -50,7 +50,7 @@ Most light themes use blinding `#FFFFFF` backgrounds that trigger eye strain, wh
 | **`Fluent-green-light` & `Fluent-teal-dark` icons** | **Recommended** | Automatically falls back to native `breeze` / `breeze-dark` icons |
 | **Panel Colorizer** (Plasma 6 widget) | **Optional** | Skipped cleanly; standard Plasma panel transparency is used |
 | **Nerd Fonts** (`UbuntuSans Nerd Font Propo`, `JetBrainsMono Nerd Font`) | **Optional** | Your existing system & terminal fonts are preserved |
-| **Konsole / Starship / `eza`** | **Optional** | Presets are copied passively and only synced when each binary is present |
+| **Konsole / Starship / `eza`** | **Optional** | Optional terminal palettes for the account shell, Bash or Zsh Starship setup, and `eza` |
 | **`systemd --user`** | **Optional** | Only required for `helios-selene cycle on` (manual toggle works without it) |
 
 ---
@@ -61,9 +61,9 @@ Most light themes use blinding `#FFFFFF` backgrounds that trigger eye strain, wh
 
 | Bundle | What's Included | Installer |
 | :--- | :--- | :--- |
-| **`Helios-Selene-Suite-Complete-v1.0.0.tar.gz`** | Both **Helios** & **Selene** + `helios-selene` 1-click switcher + Solar/Lunar cycle timer + all terminal presets | `./install.sh` |
-| **`Helios-Solarpunk-Complete-v1.0.0.tar.gz`** | Standalone **Helios (Solarpunk Light)** — Global Theme, Plasma Style, Colors, Wallpapers, Sun SVGs, Konsole/Starship/`eza` | `./install-helios.sh` |
-| **`Selene-Lunarpunk-Complete-v1.0.0.tar.gz`** | Standalone **Selene (Lunarpunk Dark)** — Global Theme, Plasma Style, Colors, Wallpapers, Moon SVGs, Konsole/Starship/`eza` | `./install-selene.sh` |
+| **`Helios-Selene-Suite-Complete-v1.0.1.tar.gz`** | Both **Helios** & **Selene** + `helios-selene` 1-click switcher + Solar/Lunar cycle timer + all terminal presets | `./install.sh` |
+| **`Helios-Solarpunk-Complete-v1.0.1.tar.gz`** | Standalone **Helios (Solarpunk Light)** — Global Theme, Plasma Style, Colors, Wallpapers, Sun SVGs, Konsole/Starship/`eza` | `./install-helios.sh` |
+| **`Selene-Lunarpunk-Complete-v1.0.1.tar.gz`** | Standalone **Selene (Lunarpunk Dark)** — Global Theme, Plasma Style, Colors, Wallpapers, Moon SVGs, Konsole/Starship/`eza` | `./install-selene.sh` |
 
 Individual KDE Store component packages (`Global Theme`, `Plasma Style`, `Color Scheme`, `Wallpapers`) are also attached to each release and reproducible via `./build-dist.sh`.
 
@@ -74,6 +74,8 @@ git clone https://github.com/dandgabr/helios-selene-kde-theme.git
 cd helios-selene-kde-theme
 ./install.sh
 ```
+
+For the themed prompt in your usual shell, follow the [Bash and Zsh setup](docs/INSTALLATION.md#konsole-and-the-starship-prompt).
 
 Switch modes from a terminal or via the **Toggle Helios / Selene** entry in your application launcher:
 
