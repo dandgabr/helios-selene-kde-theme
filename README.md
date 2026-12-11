@@ -38,6 +38,23 @@ Most light themes use blinding `#FFFFFF` backgrounds that trigger eye strain, wh
 
 ---
 
+## Dependencies & Graceful Fallbacks
+
+> [!NOTE]
+> **Nothing breaks if optional tools are missing.** The installer never modifies `~/.bashrc`, `~/.zshrc`, or Oh My Zsh, and `helios-selene` automatically detects what is installed on your machine and skips absent optional tools cleanly.
+
+| Dependency | Status | Behavior if Not Installed |
+| :--- | :--- | :--- |
+| **KDE Plasma 6** (`plasma-apply-colorscheme`, `kwriteconfig6`) | **Required** | Core desktop theme engine |
+| **`qdbus6` / `qdbus-qt6`** + **`python3`** | **Required for switcher** | Needed for live wallpaper updates and Solar/Lunar cycle calculation |
+| **`Fluent-green-light` & `Fluent-teal-dark` icons** | **Recommended** | Automatically falls back to native `breeze` / `breeze-dark` icons |
+| **Panel Colorizer** (Plasma 6 widget) | **Optional** | Skipped cleanly; standard Plasma panel transparency is used |
+| **Nerd Fonts** (`UbuntuSans Nerd Font Propo`, `JetBrainsMono Nerd Font`) | **Optional** | Your existing system & terminal fonts are preserved |
+| **Konsole / Starship / `eza`** | **Optional** | Presets are copied passively and only synced when each binary is present |
+| **`systemd --user`** | **Optional** | Only required for `helios-selene cycle on` (manual toggle works without it) |
+
+---
+
 ## Quick Start
 
 ### Download Pre-Built Bundles ([Releases](https://github.com/dandgabr/helios-selene-kde-theme/releases/latest))

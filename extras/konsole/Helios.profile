@@ -12,7 +12,6 @@ CustomCursorColor=30,122,86
 UseCustomCursorColor=true
 
 [General]
-Command=/bin/bash
 Name=Helios
 Parent=FALLBACK/
 TerminalCenter=true

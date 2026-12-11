@@ -6,6 +6,26 @@ STATE_FILE="$CONFIG_DIR/mode"
 CYCLE_CONF="$CONFIG_DIR/cycle.conf"
 mkdir -p "$CONFIG_DIR"
 
+# Detect cross-distro KDE tools (Fedora, Arch, Ubuntu, Debian, openSUSE)
+QDBUS_BIN="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus || true)"
+CHANGEICONS_BIN=""
+for candidate in \
+  "$(command -v plasma-changeicons 2>/dev/null || true)" \
+  "/usr/libexec/plasma-changeicons" \
+  "/usr/lib/plasma-changeicons" \
+  "/usr/lib64/libexec/plasma-changeicons" \
+  "/usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons"; do
+  if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+    CHANGEICONS_BIN="$candidate"
+    break
+  fi
+done
+
+icon_theme_exists() {
+  local name="$1"
+  [ -d "$HOME/.local/share/icons/$name" ] || [ -d "/usr/share/icons/$name" ]
+}
+
 # Detect user language (GNU gettext when available + built-in fallback for major KDE locales, English default)
 USER_LOCALE="${LC_ALL:-${LC_MESSAGES:-${LANG:-en_US}}}"
 USER_LANG="${USER_LOCALE%%[_.-]*}"
@@ -54,7 +74,7 @@ tr_msg() {
     *:CYCLE_ON)   echo "Solar/Lunar cycle: ACTIVE" ;;
 
     pt:CYCLE_OFF) echo "Ciclo Solar/Lunar: desativado (use 'helios-selene cycle on 06:30 18:00' para ativar)" ;;
-    es:CYCLE_OFF) echo "Ciclo Solar/Lunar: desactivado (usa 'helios-selene cycle on 06:30 18:00' para activar)" ;;
+    es:CYCLE_OFF) echo "Ciclo Solar/Lunar: desativado (usa 'helios-selene cycle on 06:30 18:00' para activar)" ;;
     fr:CYCLE_OFF) echo "Cycle Solaire/Lunaire : désactivé (utilisez 'helios-selene cycle on 06:30 18:00')" ;;
     de:CYCLE_OFF) echo "Solar-/Lunar-Zyklus: deaktiviert ('helios-selene cycle on 06:30 18:00' zum Aktivieren)" ;;
     it:CYCLE_OFF) echo "Ciclo Solare/Lunare: disattivato (usa 'helios-selene cycle on 06:30 18:00')" ;;
@@ -80,14 +100,14 @@ current_mode() {
 
 apply_mode() {
   local mode="$1"
-  local color_scheme plasma_style laf icon_theme gtk_dark color_pref konsole_profile
-  local starship_src eza_src bar_preset dock_preset wp_dir wp_prefix
+  local color_scheme laf icon_theme fallback_icon gtk_dark color_pref konsole_profile
+  local starship_src eza_src bar_preset dock_preset wp_pkg_dir
 
   if [ "$mode" = "helios" ]; then
     color_scheme="HeliosSolarpunk"
-    plasma_style="Helios"
     laf="org.daniel.helios"
     icon_theme="Fluent-green-light"
+    fallback_icon="breeze"
     gtk_dark="false"
     color_pref="prefer-light"
     konsole_profile="Helios.profile"
@@ -95,13 +115,12 @@ apply_mode() {
     eza_src="$HOME/.config/eza/theme-helios.yml"
     bar_preset="$HOME/.config/panel-colorizer/presets/Helios Glass Bar"
     dock_preset="$HOME/.config/panel-colorizer/presets/Helios Dock"
-    wp_dir="$HOME/Pictures/Wallpapers/Helios"
-    wp_prefix="helios"
+    wp_pkg_dir="$HOME/.local/share/wallpapers/Helios/contents/images"
   elif [ "$mode" = "selene" ]; then
     color_scheme="LunarpunkDark"
-    plasma_style="Lunarpunk"
     laf="org.daniel.selene"
     icon_theme="Fluent-teal-dark"
+    fallback_icon="breeze-dark"
     gtk_dark="true"
     color_pref="prefer-dark"
     konsole_profile="Lunarpunk.profile"
@@ -109,54 +128,60 @@ apply_mode() {
     eza_src="$HOME/.config/eza/theme-selene.yml"
     bar_preset="$HOME/.config/panel-colorizer/presets/Lunarpunk Glass Bar"
     dock_preset="$HOME/.config/panel-colorizer/presets/Lunarpunk Dock"
-    wp_dir="$HOME/Pictures/Wallpapers/Lunarpunk"
-    wp_prefix="lunarpunk"
+    wp_pkg_dir="$HOME/.local/share/wallpapers/Lunarpunk/contents/images"
   else
     echo "Usage: helios-selene {helios|selene|toggle|status|cycle [on [HH:MM HH:MM]|off|sync|status]}"
     exit 1
   fi
 
-  # ZERO-RESTART LIVE SWITCHING (sub-second transition, zero SVG cache rebuild, zero flicker)
+  # Gracefully fall back to Breeze icons if Fluent Icon Theme is not installed
+  if ! icon_theme_exists "$icon_theme"; then
+    icon_theme="$fallback_icon"
+  fi
 
-  # 1. Load NEW icon theme FIRST, THEN apply ColorScheme so every open Qt/KDE app repaints in-phase with the new icons!
+  # 1. Load NEW icon theme FIRST, THEN apply ColorScheme so open Qt/KDE windows repaint in-phase
   (
-    if [ -x /usr/libexec/plasma-changeicons ]; then
-      /usr/libexec/plasma-changeicons "$icon_theme" >/dev/null 2>&1 || true
-    else
+    if [ -n "$CHANGEICONS_BIN" ]; then
+      "$CHANGEICONS_BIN" "$icon_theme" >/dev/null 2>&1 || true
+    elif command -v kwriteconfig6 >/dev/null 2>&1; then
       kwriteconfig6 --file kdeglobals --group Icons --key Theme "$icon_theme"
     fi
-    plasma-apply-colorscheme "$color_scheme" >/dev/null 2>&1 || true
-    kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage "$laf"
-    # Refresh any open Dolphin windows so folder pixmaps update immediately in-phase
-    if command -v qdbus-qt6 >/dev/null 2>&1; then
-      for dsvc in $(qdbus-qt6 2>/dev/null | grep "org.kde.dolphin" || true); do
-        qdbus-qt6 "$dsvc" /dolphin/Dolphin_1/actions/view_redisplay trigger >/dev/null 2>&1 || true
+    if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+      plasma-apply-colorscheme "$color_scheme" >/dev/null 2>&1 || true
+    fi
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
+      kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage "$laf"
+    fi
+    if [ -n "$QDBUS_BIN" ]; then
+      for dsvc in $("$QDBUS_BIN" 2>/dev/null | grep "org.kde.dolphin" || true); do
+        "$QDBUS_BIN" "$dsvc" /dolphin/Dolphin_1/actions/view_redisplay trigger >/dev/null 2>&1 || true
       done
     fi
   ) &
 
-  # 3. Panel Colorizer instant D-Bus preset switch (no plasmashell restart!)
-  if command -v qdbus-qt6 >/dev/null 2>&1; then
-    for svc in $(qdbus-qt6 2>/dev/null | grep "luisbocanegra.panel.colorizer" || true); do
+  # 2. Panel Colorizer instant D-Bus preset switch (skipped automatically if not installed)
+  if [ -n "$QDBUS_BIN" ] && [ -d "$bar_preset" ]; then
+    for svc in $("$QDBUS_BIN" 2>/dev/null | grep "luisbocanegra.panel.colorizer" || true); do
       case "$svc" in
-        *.c690.*) qdbus-qt6 "$svc" /preset preset "$bar_preset" >/dev/null 2>&1 & ;;
-        *.c800.*) qdbus-qt6 "$svc" /preset preset "$dock_preset" >/dev/null 2>&1 & ;;
+        *.c690.*) "$QDBUS_BIN" "$svc" /preset preset "$bar_preset" >/dev/null 2>&1 & ;;
+        *.c800.*) [ -d "$dock_preset" ] && "$QDBUS_BIN" "$svc" /preset preset "$dock_preset" >/dev/null 2>&1 & ;;
       esac
     done
   fi
 
-  # 4. Wallpapers live via PlasmaShell D-Bus (dispatched asynchronously so UI & CLI never block on PNG decode)
-  (
-    qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+  # 3. Wallpapers live via PlasmaShell D-Bus (dispatched asynchronously using portable ~/.local/share/wallpapers path)
+  if [ -n "$QDBUS_BIN" ] && [ -d "$wp_pkg_dir" ]; then
+    (
+      "$QDBUS_BIN" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
 var allDesktops = desktops();
 for (var i = 0; i < allDesktops.length; i++) {
     var d = allDesktops[i];
     var g = screenGeometry(d.screen);
-    var wp = 'file://${wp_dir}/${wp_prefix}-laptop-1920x1080.png';
+    var wp = 'file://${wp_pkg_dir}/1920x1080.png';
     if (g.height > g.width) {
-        wp = 'file://${wp_dir}/${wp_prefix}-vertical-1080x2560.png';
+        wp = 'file://${wp_pkg_dir}/1080x2560.png';
     } else if (g.width >= 2500) {
-        wp = 'file://${wp_dir}/${wp_prefix}-ultrawide-2560x1080.png';
+        wp = 'file://${wp_pkg_dir}/2560x1080.png';
     }
     d.wallpaperPlugin = 'org.kde.image';
     d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];
@@ -164,24 +189,32 @@ for (var i = 0; i < allDesktops.length; i++) {
     d.writeConfig('FillMode', 2);
 }
 " >/dev/null 2>&1
-  ) </dev/null >/dev/null 2>&1 &
-  disown 2>/dev/null || true
+    ) </dev/null >/dev/null 2>&1 &
+    disown 2>/dev/null || true
+  fi
 
-  # 5. GTK3, GTK4, Flatpak/libadwaita, Konsole, Starship & eza (all in parallel)
+  # 4. Optional ecosystem sync (GTK, Flatpak/gsettings, Konsole, Starship, eza — each skipped safely if absent)
   (
     for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
       if [ -f "$f" ]; then
-        sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=$gtk_dark/" "$f"
-        sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icon_theme/" "$f"
+        sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=$gtk_dark/" "$f" 2>/dev/null || true
+        sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icon_theme/" "$f" 2>/dev/null || true
       fi
     done
     if command -v gsettings >/dev/null 2>&1; then
       gsettings set org.gnome.desktop.interface icon-theme "$icon_theme" 2>/dev/null || true
       gsettings set org.gnome.desktop.interface color-scheme "$color_pref" 2>/dev/null || true
     fi
-    kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "$konsole_profile"
-    [ -f "$starship_src" ] && cp "$starship_src" "$HOME/.config/starship.toml"
-    [ -f "$eza_src" ] && cp "$eza_src" "$HOME/.config/eza/theme.yml"
+    if command -v konsole >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/null 2>&1 && [ -f "$HOME/.local/share/konsole/$konsole_profile" ]; then
+      kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "$konsole_profile" 2>/dev/null || true
+    fi
+    if command -v starship >/dev/null 2>&1 && [ -f "$starship_src" ]; then
+      cp "$starship_src" "$HOME/.config/starship.toml"
+    fi
+    if command -v eza >/dev/null 2>&1 && [ -f "$eza_src" ]; then
+      mkdir -p "$HOME/.config/eza"
+      cp "$eza_src" "$HOME/.config/eza/theme.yml"
+    fi
   ) &
 
   wait
@@ -229,13 +262,17 @@ case "${1:-status}" in
     ;;
   status)
     echo "$(tr_msg ACTIVE_THEME): $(current_mode)"
-    if systemctl --user is-active helios-selene-cycle.timer >/dev/null 2>&1; then
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active helios-selene-cycle.timer >/dev/null 2>&1; then
       echo "$(tr_msg CYCLE_ON) ($(cat "$CYCLE_CONF" 2>/dev/null | tr '\n' ' '))"
     else
       echo "$(tr_msg CYCLE_OFF)"
     fi
     ;;
   cycle)
+    if ! command -v systemctl >/dev/null 2>&1; then
+      echo "Error: systemd --user is required for automatic cycle scheduling." >&2
+      exit 1
+    fi
     sub="${2:-status}"
     case "$sub" in
       on)

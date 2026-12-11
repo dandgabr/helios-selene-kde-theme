@@ -3,4 +3,4 @@ Description=Helios & Selene Solar/Lunar Theme Cycle Sync
 
 [Service]
 Type=oneshot
-ExecStart=/home/daniel/.local/bin/helios-selene cycle sync
+ExecStart=%h/.local/bin/helios-selene cycle sync

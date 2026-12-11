@@ -3,8 +3,6 @@ widgetStyle=Breeze
 
 [kdeglobals][General]
 ColorScheme=LunarpunkDark
-font=UbuntuSans Nerd Font Propo,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-fixed=JetBrainsMono Nerd Font,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [kdeglobals][Icons]
 Theme=Fluent-teal-dark

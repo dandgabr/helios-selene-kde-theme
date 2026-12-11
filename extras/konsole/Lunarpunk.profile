@@ -12,7 +12,6 @@ CustomCursorColor=45,212,191
 UseCustomCursorColor=true
 
 [General]
-Command=/bin/bash
 Name=Lunarpunk
 Parent=FALLBACK/
 TerminalCenter=true

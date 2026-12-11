@@ -28,8 +28,38 @@ chmod +x "$HOME/.local/bin/helios-selene"
 cp -a "$ROOT/extras/systemd/." "$HOME/.config/systemd/user/"
 sed "s|__HOME__|$HOME|g" "$ROOT/extras/applications/helios-selene-toggle.desktop" > "$HOME/.local/share/applications/helios-selene-toggle.desktop"
 
-systemctl --user daemon-reload || true
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user daemon-reload || true
+fi
+
 echo "Helios & Selene installed successfully!"
+echo ""
+echo "Dependency check (optional tools are skipped safely if not installed):"
+check_dep() {
+  local label="$1" ok="$2" hint="$3"
+  if [ "$ok" = "1" ]; then
+    printf "  [OK]       %s\n" "$label"
+  else
+    printf "  [OPTIONAL] %s — %s\n" "$label" "$hint"
+  fi
+}
+
+HAS_QDBUS=0; (command -v qdbus6 >/dev/null 2>&1 || command -v qdbus-qt6 >/dev/null 2>&1 || command -v qdbus >/dev/null 2>&1) && HAS_QDBUS=1
+HAS_FLUENT_G=0; ([ -d "$HOME/.local/share/icons/Fluent-green-light" ] || [ -d "/usr/share/icons/Fluent-green-light" ]) && HAS_FLUENT_G=1
+HAS_FLUENT_T=0; ([ -d "$HOME/.local/share/icons/Fluent-teal-dark" ] || [ -d "/usr/share/icons/Fluent-teal-dark" ]) && HAS_FLUENT_T=1
+HAS_PC=0; ([ -d "$HOME/.local/share/plasma/plasmoids/luisbocanegra.panel.colorizer" ] || [ -d "/usr/share/plasma/plasmoids/luisbocanegra.panel.colorizer" ]) && HAS_PC=1
+HAS_STARSHIP=0; command -v starship >/dev/null 2>&1 && HAS_STARSHIP=1
+HAS_EZA=0; command -v eza >/dev/null 2>&1 && HAS_EZA=1
+
+check_dep "qdbus (live wallpaper & panel switching)" "$HAS_QDBUS" "Install qt6-qttools / qdbus6"
+check_dep "Fluent-green-light icons (Helios)" "$HAS_FLUENT_G" "Falls back to Breeze if absent (see docs/INSTALLATION.md)"
+check_dep "Fluent-teal-dark icons (Selene)" "$HAS_FLUENT_T" "Falls back to Breeze Dark if absent (see docs/INSTALLATION.md)"
+check_dep "Panel Colorizer plasmoid" "$HAS_PC" "Optional translucent glass bars (see docs/INSTALLATION.md)"
+check_dep "Starship prompt" "$HAS_STARSHIP" "Optional — presets saved to ~/.config/starship-{helios,selene}.toml"
+check_dep "eza (modern ls)" "$HAS_EZA" "Optional — presets saved to ~/.config/eza/theme-{helios,selene}.yml"
+
+echo ""
+echo "Usage:"
 echo "  helios-selene helios                    # Solarpunk Light"
 echo "  helios-selene selene                    # Lunarpunk Dark"
 echo "  helios-selene toggle                    # 1-click Day/Night toggle"
