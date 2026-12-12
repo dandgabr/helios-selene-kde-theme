@@ -123,6 +123,7 @@ cp -a "$ROOT/look-and-feel" "$ROOT/plasma-style" "$ROOT/color-schemes" "$ROOT/wa
       "$ROOT/install.sh" "$ROOT/README.md" "$ROOT/LICENSE" "$BOTH_DIR/"
 cp -a "$ROOT/docs/INSTALLATION.md" "$ROOT/docs/KDE_STORE_PUBLISH.md" \
       "$ROOT/docs/SHOWCASE.md" "$ROOT/docs/SOLAR_LUNAR_CYCLE.md" "$BOTH_DIR/docs/"
+find "$BOTH_DIR" -name "__pycache__" -type d -exec rm -rf {} +
 tar -czf "$DIST/Helios-Selene-Suite-Complete-$VERSION.tar.gz" -C "$STAGE" "Helios-Selene-Suite-$VERSION"
 
 echo "Built all standalone and combined bundles in $DIST:"
