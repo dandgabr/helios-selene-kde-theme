@@ -12,6 +12,8 @@
 | ![Helios Solarpunk Preview](assets/helios-preview.png) | ![Selene Lunarpunk Preview](assets/selene-preview.png) |
 | Warm parchment surfaces (`#f3efe4`), botanical leaf green (`#1e7a56`), sunlit amber (`#d97706`), and golden Sun launcher icons. | Deep midnight indigo (`#111521`), bioluminescent cyan (`#2dd4bf`), soft moonlit text (`#d8e1f0`), and Full Moon launcher icons. |
 
+> **[Explore every interface and visual effect in the full Visual Showcase →](docs/SHOWCASE.md)** (Glass Bar & Dock blur, Plasma toasts, Dolphin, System Settings, GTK, Konsole/Starship/`eza`, LibreOffice, multi-aspect wallpapers, and Sun/Moon SVGs).
+
 ---
 
 ## Why Two Modes?
@@ -19,7 +21,7 @@
 Most light themes use blinding `#FFFFFF` backgrounds that trigger eye strain, while most dark themes clip contrast into flat black. **Helios & Selene** pairs two calibrated palettes designed for visual comfort across changing ambient light:
 
 - **Use one or both:** Install **Helios** standalone, **Selene** standalone, or both together.
-- **Zero-restart live switching:** The `helios-selene` CLI transitions color schemes, icon themes, Panel Colorizer glass bars, multi-monitor wallpapers, GTK3/GTK4/Flatpak portals, Konsole, Starship, and `eza` live over D-Bus without restarting `plasmashell`.
+- **Zero-restart live switching:** The `helios-selene` CLI transitions color schemes, icon themes, Panel Colorizer glass bars, multi-monitor wallpapers, GTK3/GTK4/Flatpak portals, LibreOffice themes & SVG icons, Konsole, Starship, and `eza` live over D-Bus without restarting `plasmashell`.
 - **Optional Solar/Lunar cycle:** Automate day/night transitions on a `systemd --user` timer (`helios-selene cycle on 06:30 18:00`).
 - **Internationalized (i18n):** English default with FreeDesktop `.desktop` and `metadata.json` translations, automatic `$LANG` detection in the CLI, and a GNU `gettext` template (`po/helios-selene.pot`).
 
@@ -51,6 +53,7 @@ Most light themes use blinding `#FFFFFF` backgrounds that trigger eye strain, wh
 | **Panel Colorizer** (Plasma 6 widget) | **Optional** | Skipped cleanly; standard Plasma panel transparency is used |
 | **Nerd Fonts** (`UbuntuSans Nerd Font Propo`, `JetBrainsMono Nerd Font`) | **Optional** | Your existing system & terminal fonts are preserved |
 | **Konsole / Starship / `eza`** | **Optional** | Optional terminal palettes for the account shell, Bash or Zsh Starship setup, and `eza` |
+| **LibreOffice (25.2+)** | **Optional** | Installs `helios-selene-libreoffice.oxt` (Application Color Schemes, Basic IDE palettes, and Helios/Selene SVG icon sets) and syncs with `helios-selene` |
 | **`systemd --user`** | **Optional** | Only required for `helios-selene cycle on` (manual toggle works without it) |
 
 ---
@@ -124,6 +127,7 @@ Icon themes are applied **before** color schemes so open Qt/KDE windows repaint 
 
 ## Documentation
 
+- [Visual Showcase & Effects Reference](docs/SHOWCASE.md) — side-by-side Helios vs. Selene screenshots of every interface surface, glass effect, application theme, wallpaper aspect ratio, and custom SVG.
 - [Installation & Companion Setup](docs/INSTALLATION.md) — standalone KDE System Settings install, Nerd Fonts, Fluent icons, Panel Colorizer, and uninstall steps.
 - [Solar/Lunar Cycle & CLI Reference](docs/SOLAR_LUNAR_CYCLE.md) — full command reference, `systemd --user` timer configuration, and troubleshooting.
 - [Publishing to KDE Store (Pling)](docs/KDE_STORE_PUBLISH.md) — ready-to-upload archive mapping (`dist/`) and listing metadata for `store.kde.org`.
