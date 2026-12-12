@@ -64,11 +64,11 @@ Most light themes use blinding `#FFFFFF` backgrounds that trigger eye strain, wh
 
 | Bundle | What's Included | Installer |
 | :--- | :--- | :--- |
-| **`Helios-Selene-Suite-Complete-v1.0.2.tar.gz`** | Both **Helios** & **Selene** + `helios-selene` 1-click switcher + Solar/Lunar cycle timer + all terminal presets | `./install.sh` |
-| **`Helios-Solarpunk-Complete-v1.0.2.tar.gz`** | Standalone **Helios (Solarpunk Light)** — Global Theme, Plasma Style, Colors, Wallpapers, Sun SVGs, Konsole/Starship/`eza` | `./install-helios.sh` |
-| **`Selene-Lunarpunk-Complete-v1.0.2.tar.gz`** | Standalone **Selene (Lunarpunk Dark)** — Global Theme, Plasma Style, Colors, Wallpapers, Moon SVGs, Konsole/Starship/`eza` | `./install-selene.sh` |
+| **`Helios-Selene-Suite-Complete-v1.1.0.tar.gz`** | Both **Helios** & **Selene** + `helios-selene` 1-click switcher + Solar/Lunar cycle timer + LibreOffice `.oxt` & live sync + all terminal presets | `./install.sh` |
+| **`Helios-Solarpunk-Complete-v1.1.0.tar.gz`** | Standalone **Helios (Solarpunk Light)** — Global Theme, Plasma Style, Colors, Wallpapers, Sun SVGs, Konsole/Starship/`eza` | `./install-helios.sh` |
+| **`Selene-Lunarpunk-Complete-v1.1.0.tar.gz`** | Standalone **Selene (Lunarpunk Dark)** — Global Theme, Plasma Style, Colors, Wallpapers, Moon SVGs, Konsole/Starship/`eza` | `./install-selene.sh` |
 
-Individual KDE Store component packages (`Global Theme`, `Plasma Style`, `Color Scheme`, `Wallpapers`) are also attached to each release and reproducible via `./build-dist.sh`.
+Individual KDE Store component packages (`Global Theme`, `Plasma Style`, `Color Scheme`, `Wallpapers`) and the standalone `Helios-Selene-LibreOffice.oxt` extension are also attached to each release and reproducible via `./build-dist.sh`.
 
 ### Or Clone from Source
 
@@ -107,7 +107,7 @@ flowchart TD
         direction LR
         Panel["Panel Colorizer D-Bus Preset"]
         Wallpapers["PlasmaShell Wallpapers"]
-        Apps["GTK, Konsole, Starship, eza"]
+        Apps["GTK, LibreOffice, Konsole, Starship, eza"]
     end
 
     Trigger --> Phase1
