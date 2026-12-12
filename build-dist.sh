@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-VERSION="${1:-v1.0.2}"
+VERSION="${1:-v1.1.0}"
 DIST="${DIST_DIR:-$ROOT/dist}"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
@@ -18,6 +18,10 @@ tar -czf "$DIST/Helios-Wallpapers.tar.gz" -C "$ROOT/wallpapers" Helios
 tar -czf "$DIST/Selene-Wallpapers.tar.gz" -C "$ROOT/wallpapers" Lunarpunk
 cp "$ROOT/color-schemes/HeliosSolarpunk.colors" "$DIST/"
 cp "$ROOT/color-schemes/LunarpunkDark.colors" "$DIST/"
+if [ -f "$ROOT/extras/libreoffice/build-libreoffice-theme.py" ]; then
+  python3 "$ROOT/extras/libreoffice/build-libreoffice-theme.py" -o "$ROOT/extras/libreoffice/helios-selene-libreoffice.oxt"
+  cp "$ROOT/extras/libreoffice/helios-selene-libreoffice.oxt" "$DIST/Helios-Selene-LibreOffice.oxt"
+fi
 
 # 2. Standalone Bundle: Helios Only (Solarpunk Light)
 H_DIR="$STAGE/Helios-Solarpunk-$VERSION"
@@ -118,7 +122,8 @@ cp -a "$ROOT/look-and-feel" "$ROOT/plasma-style" "$ROOT/color-schemes" "$ROOT/wa
       "$ROOT/icons" "$ROOT/extras" "$ROOT/po" "$ROOT/assets" \
       "$ROOT/install.sh" "$ROOT/README.md" "$ROOT/LICENSE" "$BOTH_DIR/"
 cp -a "$ROOT/docs/INSTALLATION.md" "$ROOT/docs/KDE_STORE_PUBLISH.md" \
-      "$ROOT/docs/SOLAR_LUNAR_CYCLE.md" "$BOTH_DIR/docs/"
+      "$ROOT/docs/SHOWCASE.md" "$ROOT/docs/SOLAR_LUNAR_CYCLE.md" "$BOTH_DIR/docs/"
+find "$BOTH_DIR" -name "__pycache__" -type d -exec rm -rf {} +
 tar -czf "$DIST/Helios-Selene-Suite-Complete-$VERSION.tar.gz" -C "$STAGE" "Helios-Selene-Suite-$VERSION"
 
 echo "Built all standalone and combined bundles in $DIST:"

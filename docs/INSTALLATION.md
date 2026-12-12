@@ -7,7 +7,7 @@
 
 ## Option 1: Full Suite Install (Recommended)
 
-Installs both Global Themes, Plasma Styles, Color Schemes, multi-aspect Wallpapers, custom Sun/Moon SVGs, Konsole/Starship/`eza` presets, Panel Colorizer presets, and the `helios-selene` switcher into `~/.local/` and `~/.config/` (no `sudo` required):
+Installs both Global Themes, Plasma Styles, Color Schemes, multi-aspect Wallpapers, custom Sun/Moon SVGs, Konsole/Starship/`eza` presets, Panel Colorizer presets, the LibreOffice `.oxt` theme & SVG icon extension (if `unopkg` is available), and the `helios-selene` switcher into `~/.local/` and `~/.config/` (no `sudo` required):
 
 ```bash
 git clone https://github.com/dandgabr/helios-selene-kde-theme.git
@@ -70,12 +70,30 @@ The setup loads the same interactive aliases in Bash and Zsh. With `eza`, `ls`, 
 
 Install `starship` to enable the themed prompt. If the file already initializes Starship, replace that initialization with this line so Starship starts once. Open a fresh terminal. Bash and Zsh use the same two palettes. The switcher updates the palette at the next prompt, while the standalone installers select their own palette. The theme stores its active palette at `~/.config/helios-selene/starship.toml` and leaves your general `~/.config/starship.toml` available for other setups.
 
+## LibreOffice Theme & Custom SVG Icons
+
+When LibreOffice 25.2+ (`unopkg`) is installed, `./install.sh` automatically installs `extras/libreoffice/helios-selene-libreoffice.oxt` and deploys `~/.config/helios-selene/sync-libreoffice-theme.py`.
+
+What the extension provides:
+- **Application Color Schemes:** `Helios Solarpunk` (warm parchment canvas & chrome) and `Selene Lunarpunk` (midnight indigo canvas & moonlit silver text), plus matched Basic IDE syntax palettes.
+- **Custom SVG Toolbar Icon Sets:** `helios_svg` and `selene_svg` (3,932 recolored Breeze-based SVG icons each), falling back cleanly to `breeze_svg` / `breeze_dark_svg` if the extension is not installed.
+- **Live Sync Behavior:** Running `helios-selene helios`, `selene`, or `toggle` automatically updates LibreOffice's `registrymodifications.xcu` for the next launch. If you manually select a custom third-party LibreOffice color scheme, `helios-selene` preserves it unless you run `python3 ~/.config/helios-selene/sync-libreoffice-theme.py <mode> --force`.
+
+To install the LibreOffice extension standalone from a GitHub Release without the full suite:
+
+```bash
+unopkg add -f Helios-Selene-LibreOffice.oxt
+```
+
+You can also install `Helios-Selene-LibreOffice.oxt` via **Tools → Extension Manager** in LibreOffice and select **Helios Solarpunk** or **Selene Lunarpunk** under **Tools → Options → LibreOffice → Appearance**.
+
 ## Uninstall
 
 Remove the optional `prompt.sh` line from your shell startup file if you added it. Select your preferred Konsole default profile before removing the Helios and Lunarpunk profiles.
 
 ```bash
 helios-selene cycle off 2>/dev/null || true
+unopkg remove org.daniel.helios-selene.libreoffice 2>/dev/null || true
 rm -rf ~/.local/share/plasma/look-and-feel/org.daniel.{helios,selene} \
        ~/.local/share/plasma/desktoptheme/{Helios,Lunarpunk} \
        ~/.local/share/color-schemes/{HeliosSolarpunk,LunarpunkDark}.colors \
@@ -83,7 +101,7 @@ rm -rf ~/.local/share/plasma/look-and-feel/org.daniel.{helios,selene} \
        ~/.local/share/icons/{helios-sun,lunarpunk-moon}-{idle,active}.svg \
        ~/.local/bin/helios-selene \
        ~/.local/share/konsole/{Helios,Lunarpunk}.{profile,colorscheme} \
-       ~/.config/helios-selene/{prompt.sh,starship.toml} \
+       ~/.config/helios-selene/{prompt.sh,starship.toml,sync-libreoffice-theme.py} \
        ~/.config/starship-{helios,selene}.toml \
        ~/.local/share/applications/helios-selene-toggle.desktop \
        ~/.config/systemd/user/helios-selene-cycle.{service,timer}
