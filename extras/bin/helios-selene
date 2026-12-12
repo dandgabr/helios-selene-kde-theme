@@ -219,6 +219,11 @@ for (var i = 0; i < allDesktops.length; i++) {
       mkdir -p "$HOME/.config/eza"
       cp "$eza_src" "$HOME/.config/eza/theme.yml"
     fi
+    if command -v python3 >/dev/null 2>&1 &&
+       [ -f "$CONFIG_DIR/sync-libreoffice-theme.py" ] &&
+       [ -d "$HOME/.config/libreoffice/4/user" ]; then
+      python3 "$CONFIG_DIR/sync-libreoffice-theme.py" "$mode" >/dev/null 2>&1 || true
+    fi
   ) &
 
   wait

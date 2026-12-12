@@ -23,6 +23,10 @@ cp -a "$ROOT/icons/." "$HOME/.local/share/icons/"
 cp -a "$ROOT/extras/konsole/." "$HOME/.local/share/konsole/"
 cp -a "$ROOT/extras/starship/." "$HOME/.config/"
 cp -a "$ROOT/extras/shell/prompt.sh" "$HOME/.config/helios-selene/"
+if [ -f "$ROOT/extras/libreoffice/sync-libreoffice-theme.py" ]; then
+  cp -a "$ROOT/extras/libreoffice/sync-libreoffice-theme.py" "$HOME/.config/helios-selene/"
+  chmod +x "$HOME/.config/helios-selene/sync-libreoffice-theme.py"
+fi
 prompt_config="$HOME/.config/helios-selene/starship.toml"
 mode=$(cat "$HOME/.config/helios-selene/mode" 2>/dev/null || true)
 if [ "$mode" != helios ] && [ "$mode" != selene ]; then
@@ -49,6 +53,19 @@ if command -v systemctl >/dev/null 2>&1; then
   systemctl --user daemon-reload || true
 fi
 
+if command -v unopkg >/dev/null 2>&1 && [ -d "$ROOT/extras/libreoffice" ]; then
+  lo_oxt="$ROOT/extras/libreoffice/helios-selene-libreoffice.oxt"
+  if [ ! -f "$lo_oxt" ] && command -v python3 >/dev/null 2>&1 && [ -f "$ROOT/extras/libreoffice/build-libreoffice-theme.py" ]; then
+    python3 "$ROOT/extras/libreoffice/build-libreoffice-theme.py" -o "$lo_oxt" >/dev/null 2>&1 || true
+  fi
+  if [ -f "$lo_oxt" ]; then
+    unopkg add -f "$lo_oxt" >/dev/null 2>&1 || true
+  fi
+  if [ -n "$mode" ] && command -v python3 >/dev/null 2>&1 && [ -f "$HOME/.config/helios-selene/sync-libreoffice-theme.py" ]; then
+    python3 "$HOME/.config/helios-selene/sync-libreoffice-theme.py" "$mode" --force >/dev/null 2>&1 || true
+  fi
+fi
+
 echo "Helios & Selene installed successfully!"
 echo ""
 echo "Dependency check (optional tools are skipped safely if not installed):"
@@ -67,6 +84,7 @@ HAS_FLUENT_T=0; ([ -d "$HOME/.local/share/icons/Fluent-teal-dark" ] || [ -d "/us
 HAS_PC=0; ([ -d "$HOME/.local/share/plasma/plasmoids/luisbocanegra.panel.colorizer" ] || [ -d "/usr/share/plasma/plasmoids/luisbocanegra.panel.colorizer" ]) && HAS_PC=1
 HAS_STARSHIP=0; command -v starship >/dev/null 2>&1 && HAS_STARSHIP=1
 HAS_EZA=0; command -v eza >/dev/null 2>&1 && HAS_EZA=1
+HAS_LO=0; command -v unopkg >/dev/null 2>&1 && HAS_LO=1
 
 check_dep "qdbus (live wallpaper & panel switching)" "$HAS_QDBUS" "Install qt6-qttools / qdbus6"
 check_dep "Fluent-green-light icons (Helios)" "$HAS_FLUENT_G" "Falls back to Breeze if absent (see docs/INSTALLATION.md)"
@@ -74,6 +92,7 @@ check_dep "Fluent-teal-dark icons (Selene)" "$HAS_FLUENT_T" "Falls back to Breez
 check_dep "Panel Colorizer plasmoid" "$HAS_PC" "Optional translucent glass bars (see docs/INSTALLATION.md)"
 check_dep "Starship prompt" "$HAS_STARSHIP" "Optional — presets saved to ~/.config/starship-{helios,selene}.toml"
 check_dep "eza (modern ls)" "$HAS_EZA" "Optional — presets saved to ~/.config/eza/theme-{helios,selene}.yml"
+check_dep "LibreOffice (Helios & Selene .oxt theme + SVG icons)" "$HAS_LO" "Optional — install extras/libreoffice/helios-selene-libreoffice.oxt"
 
 echo ""
 case "$(basename "${SHELL:-shell}")" in
